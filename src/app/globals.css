@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-brand: #047857;
+  --color-brand-dark: #065f46;
+  --color-brand-soft: #ecfdf5;
+  --color-navy: #18181b;
+  --color-page: #fafafa;
+  --color-surface: #ffffff;
+}
+
+/* Dark theme: the same utilities, re-pointed to dark values. */
+.dark {
+  color-scheme: dark;
+  --color-brand: #10b981;
+  --color-brand-dark: #34d399;
+  --color-brand-soft: #052e22;
+  --color-navy: #fafafa;
+  --color-page: #09090b;
+  --color-surface: #18181b;
+  --color-zinc-50: #1f1f23;
+  --color-zinc-100: #27272a;
+  --color-zinc-200: #3f3f46;
+  --color-zinc-300: #52525b;
+  --color-zinc-400: #71717a;
+  --color-zinc-500: #a1a1aa;
+  --color-zinc-600: #d4d4d8;
+  --color-zinc-700: #e4e4e7;
+  --color-red-50: #2a1215;
+  --color-red-100: #3f1519;
+  --color-red-300: #7f1d1d;
+  --color-red-600: #f87171;
+  --color-emerald-50: #052e22;
+  --color-emerald-100: #064e3b;
+  --color-emerald-300: #065f46;
+  --color-emerald-700: #6ee7b7;
+  --color-amber-50: #2a1f08;
+  --color-amber-300: #854d0e;
+  --color-amber-600: #fbbf24;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-navy);
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
