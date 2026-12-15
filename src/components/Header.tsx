@@ -21,6 +21,7 @@ import LogoutButton from "@/components/LogoutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import type { Dict } from "@/i18n";
 import type { SessionUser } from "@/lib/auth";
+import ScrambleText from "./ui/ScrambleText";
 
 export default function Header({ user, t }: { user: SessionUser; t: Dict }) {
   const pathname = usePathname();
@@ -80,7 +81,11 @@ export default function Header({ user, t }: { user: SessionUser; t: Dict }) {
               {initials || <User size={12} />}
             </span>
             <span className="hidden max-w-28 truncate md:inline">
-              {user.name}
+              <ScrambleText
+                text={user.name}
+                scrambleOnMount={false}
+                admin={user.role === "admin"}
+              />
             </span>
           </Link>
 
