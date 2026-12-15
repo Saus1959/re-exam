@@ -4,27 +4,27 @@
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --color-brand: #047857;
-  --color-brand-dark: #065f46;
+  --color-brand: #059669;
+  --color-brand-dark: #047857;
   --color-brand-soft: #ecfdf5;
   --color-navy: #18181b;
-  --color-page: #fafafa;
+  --color-page: #f8fafc;
   --color-surface: #ffffff;
+  --grid-line: rgba(15, 23, 42, 0.035);
 }
 
-/* Dark theme: the same utilities, re-pointed to dark values. */
 .dark {
   color-scheme: dark;
   --color-brand: #10b981;
   --color-brand-dark: #34d399;
   --color-brand-soft: #052e22;
-  --color-navy: #fafafa;
+  --color-navy: #f4f4f5;
   --color-page: #09090b;
-  --color-surface: #18181b;
-  --color-zinc-50: #1f1f23;
-  --color-zinc-100: #27272a;
-  --color-zinc-200: #3f3f46;
-  --color-zinc-300: #52525b;
+  --color-surface: #111114;
+  --color-zinc-50: #18181c;
+  --color-zinc-100: #222227;
+  --color-zinc-200: #2e2e35;
+  --color-zinc-300: #3f3f46;
   --color-zinc-400: #71717a;
   --color-zinc-500: #a1a1aa;
   --color-zinc-600: #d4d4d8;
@@ -40,10 +40,15 @@
   --color-amber-50: #2a1f08;
   --color-amber-300: #854d0e;
   --color-amber-600: #fbbf24;
+  --grid-line: rgba(255, 255, 255, 0.03);
 }
 
 body {
-  background: var(--color-page);
+  background-color: var(--color-page);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
   color: var(--color-navy);
 }
 

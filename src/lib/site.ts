@@ -1,1 +1,6 @@
-export const SITE = { name: "ExamHub", description: "Online tests / Onlayn testlər" };
+export const SITE = {
+  name: "re:exam",
+  importSignature: "import { exam } from 're:exam';",
+  description:
+    "Developer-grade bilingual testing platform / İkidilli onlayn imtahan platforması",
+};

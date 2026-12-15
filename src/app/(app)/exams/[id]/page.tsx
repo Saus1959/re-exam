@@ -1,51 +1,149 @@
+import {
+  ArrowLeft,
+  Award,
+  CheckCircle2,
+  Clock,
+  HelpCircle,
+  ShieldAlert,
+  Target,
+} from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import AttemptsTable from "@/components/AttemptsTable";
 import StartExamButton from "@/components/StartExamButton";
-import { cardCls, pillCls } from "@/components/ui";
+import { btnGhost, cardCls, diffBadgeCls } from "@/components/ui";
 import { fmt, pick } from "@/i18n";
 import { getDict } from "@/i18n/server";
 import { listAttemptsForUser } from "@/lib/attempts";
 import { requireUser } from "@/lib/auth";
+import { listCategories } from "@/lib/categories";
 import { getExam } from "@/lib/exams";
 import { isActive } from "@/lib/utils";
 
-export default async function ExamPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ExamPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const user = await requireUser();
   const { id } = await params;
   const exam = await getExam(id);
   if (!exam || (!exam.published && user.role !== "admin")) notFound();
 
   const { t, locale } = await getDict();
-  const attempts = (await listAttemptsForUser(user.id)).filter((a) => a.examId === id);
+  const [allAttempts, categories] = await Promise.all([
+    listAttemptsForUser(user.id),
+    listCategories(),
+  ]);
+  const attempts = allAttempts.filter((a) => a.examId === id);
+  const category = categories.find((c) => c.id === exam.category);
 
   return (
     <div className="space-y-8">
-      <section className={`${cardCls} space-y-4`}>
-        <h1 className="text-3xl font-semibold">{pick(exam.title, locale)}</h1>
-        <p className="max-w-2xl text-zinc-600">{pick(exam.description, locale)}</p>
-        <div className="flex flex-wrap gap-2">
-          <span className={pillCls}>{fmt(t.home.questions, { n: exam.questions.length })}</span>
-          <span className={pillCls}>{fmt(t.home.minutes, { n: exam.durationMinutes })}</span>
-          <span className={pillCls}>{fmt(t.home.passMark, { n: exam.passingScore })}</span>
+      <div>
+        <Link href="/" className={btnGhost}>
+          <ArrowLeft size={15} />
+          {t.common.back}
+        </Link>
+      </div>
+
+      <section className={`${cardCls} space-y-6`}>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {category && (
+            <span className="rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-xs text-zinc-600">
+              #{pick(category.name, locale)}
+            </span>
+          )}
+          <span className={diffBadgeCls[exam.difficulty]}>
+            {t.diff[exam.difficulty]}
+          </span>
         </div>
 
-        <div>
-          <h2 className="mb-2 font-semibold">{t.exam.rules}</h2>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-zinc-600">
-            <li>{fmt(t.exam.ruleTime, { n: exam.durationMinutes })}</li>
-            <li>{t.exam.ruleSingle}</li>
-            <li>{t.exam.ruleLeave}</li>
-            <li>{fmt(t.exam.rulePass, { n: exam.passingScore })}</li>
+        <div className="space-y-2">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {pick(exam.title, locale)}
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-zinc-500">
+            {pick(exam.description, locale)}
+          </p>
+        </div>
+
+        {/* Key Metrics Bar */}
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3.5">
+            <HelpCircle size={18} className="text-brand" />
+            <div>
+              <p className="font-mono text-xs text-zinc-500">
+                {t.adminExams.questions}
+              </p>
+              <p className="font-mono text-sm font-bold tabular-nums">
+                {fmt(t.home.questions, { n: exam.questions.length })}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3.5">
+            <Clock size={18} className="text-brand" />
+            <div>
+              <p className="font-mono text-xs text-zinc-500">
+                {t.editor.duration}
+              </p>
+              <p className="font-mono text-sm font-bold tabular-nums">
+                {fmt(t.home.minutes, { n: exam.durationMinutes })}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3.5">
+            <Target size={18} className="text-brand" />
+            <div>
+              <p className="font-mono text-xs text-zinc-500">
+                {t.editor.passingScore}
+              </p>
+              <p className="font-mono text-sm font-bold tabular-nums">
+                {exam.passingScore}%
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Rules */}
+        <div className="rounded-lg border border-zinc-200 bg-zinc-50/50 p-4">
+          <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            {t.exam.rules}
+          </h2>
+          <ul className="grid gap-2.5 text-sm text-zinc-600 sm:grid-cols-2">
+            <li className="flex items-start gap-2">
+              <Clock size={15} className="mt-0.5 shrink-0 text-brand" />
+              <span>{fmt(t.exam.ruleTime, { n: exam.durationMinutes })}</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-brand" />
+              <span>{t.exam.ruleSingle}</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <ShieldAlert
+                size={15}
+                className="mt-0.5 shrink-0 text-amber-500"
+              />
+              <span>{t.exam.ruleLeave}</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <Award size={15} className="mt-0.5 shrink-0 text-brand" />
+              <span>{fmt(t.exam.rulePass, { n: exam.passingScore })}</span>
+            </li>
           </ul>
         </div>
 
-        <StartExamButton examId={exam.id} resume={attempts.some(isActive)} />
+        <div className="pt-1">
+          <StartExamButton examId={exam.id} resume={attempts.some(isActive)} />
+        </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{t.exam.history}</h2>
+        <h2 className="text-lg font-bold tracking-tight">{t.exam.history}</h2>
         {attempts.length === 0 ? (
-          <p className="text-zinc-500">{t.exam.noAttempts}</p>
+          <p className="rounded-xl border border-dashed border-zinc-300 bg-surface p-6 text-sm text-zinc-500">
+            {t.exam.noAttempts}
+          </p>
         ) : (
           <AttemptsTable attempts={attempts} locale={locale} t={t} />
         )}
