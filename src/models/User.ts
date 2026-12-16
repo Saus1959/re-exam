@@ -4,6 +4,9 @@ import type { Role } from "@/types";
 export interface IUser {
   name: string;
   email: string;
+  emailVerified: boolean;
+  verificationCodeHash: string;
+  verificationCodeExpires: Date;
   passwordHash: string;
   role: Role;
   createdAt: Date;
@@ -13,7 +16,23 @@ export interface IUser {
 const UserSchema = new Schema<IUser>(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    verificationCodeHash: {
+      type: String,
+    },
+    verificationCodeExpires: {
+      type: Date,
+    },
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ["admin", "user"], default: "user" },
   },
@@ -21,4 +40,5 @@ const UserSchema = new Schema<IUser>(
 );
 
 export const User: Model<IUser> =
-  (mongoose.models.User as Model<IUser>) || mongoose.model<IUser>("User", UserSchema);
+  (mongoose.models.User as Model<IUser>) ||
+  mongoose.model<IUser>("User", UserSchema);

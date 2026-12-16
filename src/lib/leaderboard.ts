@@ -17,7 +17,9 @@ interface Row {
 export async function getLeaderboard(category?: string) {
   await connection();
   await connectDB();
-  const filter = category ? { exam: { $in: await Exam.find({ category }).distinct("_id") } } : {};
+  const filter = category
+    ? { exam: { $in: await Exam.find({ category }).distinct("_id") } }
+    : {};
   const students = await User.find({ role: "user" }).select("name").lean();
   const names = new Map(students.map((u) => [String(u._id), u.name]));
   const rows = await Attempt.aggregate<Row>([

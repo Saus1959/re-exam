@@ -54,7 +54,12 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     const user = await User.findById(payload.userId).lean();
     if (!user) return null;
 
-    return { id: String(user._id), name: user.name, email: user.email, role: user.role };
+    return {
+      id: String(user._id),
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
   } catch {
     return null;
   }

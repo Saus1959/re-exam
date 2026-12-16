@@ -18,6 +18,7 @@
     "mongoose": "^9.11.4",
     "motion": "^15.0.3",
     "next": "16.4.3",
+    "nodemailer": "^10.6.7",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
