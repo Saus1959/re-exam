@@ -1,9 +1,20 @@
 # ExamHub
 
-Bilingual (az/en) online testing platform: Next.js 16, React 19, Tailwind 4, MongoDB.
+Two independent apps:
 
-## Setup
+- `server/` - Express + MongoDB API (plain Node, no build step: `node --watch app.ts`, Node 22.18+) (owns the database, sessions and business rules)
+- `client/` - Next.js web app (no database access; talks to the API only)
 
-Create `.env.local` with `MONGODB_URI`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, then run `npm i`, `npm run seed`(create script before seed for demo users), `npm run dev`.
+## Run
 
-Categories are managed at `/admin/categories`; `/leaderboard` counts only the first finished attempt per exam. Light and dark themes follow the system setting and the toggle in the header. Anyone can sign up at `/signup`. Passwords are stored only as bcrypt hashes; run `npm run seed` once to erase old encrypted copies. The product name lives in `src/lib/site.ts`.
+    cd server && cp .env.example .env    # MONGODB_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+    npm i && npm run seed && npm run dev # = node --watch app.ts, API on :4000
+
+    cd client && cp .env.example .env.local
+    npm i && npm run dev                 # web on :3000
+
+The client proxies `/api/*` to `API_URL` (see `client/next.config.ts`), so the browser uses one origin and the
+`httpOnly` session cookie set by the API just works. In production set `API_URL` for the client build and
+serve both behind one domain, or keep the proxy.
+
+`JWT_SECRET` only exists on the server.

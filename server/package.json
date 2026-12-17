@@ -1,0 +1,29 @@
+{
+  "name": "examhub-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch app.ts",
+    "start": "NODE_ENV=production node app.ts",
+    "seed": "node seed.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "node check.ts",
+    "check-login": "node check-login.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "jose": "^6.2.14",
+    "mongoose": "^9.11.4"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.9",
+    "@types/express": "^5.0.0",
+    "@types/node": "^20",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}
