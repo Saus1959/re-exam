@@ -1,7 +1,7 @@
 import type { Dict } from "./en";
 
 export const az: Dict = {
-  appName: "ExamHub",
+  appName: "Re:exam",
   common: {
     save: "Yadda saxla",
     cancel: "Ləğv et",
@@ -26,11 +26,55 @@ export const az: Dict = {
     empty: "Hələlik heç nə yoxdur.",
   },
   roles: { admin: "Administrator", user: "Tələbə" },
-  signup: { title: "Qeydiyyat", subtitle: "Testlərdə iştirak üçün hesab yaradın.", name: "Ad", password: "Parol (minimum 8 simvol)", submit: "Qeydiyyatdan keç", have: "Hesabınız var? Daxil olun" },
-  profile: { title: "Profil", current: "Cari parol", next: "Yeni parol (min. 8)", saved: "Parol dəyişdirildi." },
-  cats: {"title": "Kateqoriyalar", "one": "Kateqoriya", "all": "Hamısı", "order": "Sıra", "difficulty": "Çətinlik", "search": "Ada görə axtarış", "taken": "Verilib", "apply": "Tətbiq et"},
-  diff: {"easy": "Asan", "medium": "Orta", "hard": "Çətin"},
-  board: {"title": "Reytinq", "overall": "Ümumi", "yours": "Sizin yeriniz", "tests": "Testlər", "average": "Orta bal", "accuracy": "Dəqiqlik", "points": "Xal"},
+  signup: {
+    title: "Qeydiyyat",
+    subtitle: "Testlərdə iştirak üçün hesab yaradın.",
+    name: "Ad",
+    password: "Parol (minimum 8 simvol)",
+    submit: "Qeydiyyatdan keç",
+    have: "Hesabınız var? Daxil olun",
+  },
+  verifyEmail: {
+    title: "E-poçtunuzu təsdiqləyin",
+    subtitle: "6 rəqəmli kodu {email} ünvanına göndərdik.",
+    digitLabel: "Rəqəm {current} / {total}",
+    submit: "Təsdiqlə",
+    submitting: "Yoxlanılır...",
+    resend: "Kodu yenidən göndər",
+    resending: "Göndərilir...",
+    resendIn: "Kodu {n} san. sonra yenidən göndər",
+    back: "E-poçtu dəyiş və ya girişə qayıt",
+    resent: "Yeni kod e-poçt ünvanınıza göndərildi.",
+    invalidCodeFormat: "Zəhmət olmasa düzgün 6 rəqəmli kod daxil edin.",
+    attemptsLeft: "Yanlış kod. Qalan cəhd sayı: {n}.",
+    resendCooldown: "Yenidən kod göndərmək üçün {n} san. gözləyin.",
+  },
+  profile: {
+    title: "Profil",
+    current: "Cari parol",
+    next: "Yeni parol (min. 8)",
+    saved: "Parol dəyişdirildi.",
+  },
+  cats: {
+    title: "Kateqoriyalar",
+    one: "Kateqoriya",
+    all: "Hamısı",
+    order: "Sıra",
+    difficulty: "Çətinlik",
+    search: "Ada görə axtarış",
+    taken: "Verilib",
+    apply: "Tətbiq et",
+  },
+  diff: { easy: "Asan", medium: "Orta", hard: "Çətin" },
+  board: {
+    title: "Reytinq",
+    overall: "Ümumi",
+    yours: "Sizin yeriniz",
+    tests: "Testlər",
+    average: "Orta bal",
+    accuracy: "Dəqiqlik",
+    points: "Xal",
+  },
   nav: {
     profile: "Profil",
     exams: "İmtahanlar",
@@ -175,7 +219,6 @@ export const az: Dict = {
     password: "Parol (minimum 6 simvol)",
     you: "siz",
     created: "Yaradılıb",
-
   },
   errors: {
     generic: "Xəta baş verdi. Yenidən cəhd edin.",
@@ -191,5 +234,15 @@ export const az: Dict = {
     category_in_use: "Bu kateqoriyada imtahanlar var.",
     wrong_password: "Cari parol yanlışdır.",
     network: "Serverlə əlaqə yoxdur.",
+    email_is_not_verified: "E-poçt ünvanınız təsdiqlənməyib.",
+    invalid_code: "Yanlış kod. Rəqəmləri yoxlayıb yenidən cəhd edin.",
+    too_many_attempts: "Çoxsaylı yanlış cəhd. Yeni kod istəyin.",
+    invalid_or_expired_code:
+      "Kod yanlışdır və ya müddəti bitib. Yeni kod istəyin.",
+    email_already_verified:
+      "Bu e-poçt artıq təsdiqlənib. Hesabınıza daxil ola bilərsiniz.",
+    resend_cooldown: "Yeni kod göndərməzdən əvvəl bir az gözləyin.",
+    email_send_failed:
+      "E-poçt göndərilə bilmədi. Bir az sonra yenidən cəhd edin.",
   },
 };

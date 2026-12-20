@@ -5,8 +5,10 @@ export interface IUser {
   name: string;
   email: string;
   emailVerified: boolean;
-  verificationCodeHash: string;
-  verificationCodeExpires: Date;
+  verificationCodeHash?: string;
+  verificationCodeExpires?: Date;
+  verificationAttempts: number;
+  verificationLastSent?: Date;
   passwordHash: string;
   role: Role;
   createdAt: Date;
@@ -29,8 +31,16 @@ const UserSchema = new Schema<IUser>(
     },
     verificationCodeHash: {
       type: String,
+      select: false,
     },
     verificationCodeExpires: {
+      type: Date,
+    },
+    verificationAttempts: {
+      type: Number,
+      default: 0,
+    },
+    verificationLastSent: {
       type: Date,
     },
     passwordHash: { type: String, required: true },

@@ -27,6 +27,9 @@ export default function LoginForm({ signup = false }: { signup?: boolean }) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
+    const submittedEmail =
+      typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+
     setError(null);
     setLoading(true);
 
@@ -38,9 +41,30 @@ export default function LoginForm({ signup = false }: { signup?: boolean }) {
     setLoading(false);
 
     if (!res.ok) {
+      if (!signup && res.error === "email_is_not_verified") {
+        const params = new URLSearchParams({
+          email: submittedEmail,
+          cooldown: "0",
+        });
+        router.push(`/verify-email?${params.toString()}`);
+        return;
+      }
+
       setError(errorText(t, res.error));
       return;
     }
+
+    if (signup) {
+      // Если api() возвращает тело ответа в res.data, можно взять оттуда:
+      // res.data.email и res.data.resendAfterSeconds ?? 60
+      const params = new URLSearchParams({
+        email: submittedEmail,
+        cooldown: "60",
+      });
+      router.push(`/verify-email?${params.toString()}`);
+      return;
+    }
+
     router.push("/");
     router.refresh();
   }

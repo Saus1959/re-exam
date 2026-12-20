@@ -24,6 +24,22 @@ export const en = {
     view: "View",
     empty: "Nothing here yet.",
   },
+  verifyEmail: {
+    title: "Verify your email",
+    subtitle: "We sent a 6-digit code to {email}.",
+    digitLabel: "Digit {current} / {total}",
+    submit: "Verify",
+    submitting: "Verifying...",
+    resend: "Resend code",
+    resending: "Sending...",
+    resendIn: "Resend code in {n}s",
+    back: "Change email or return to sign in",
+    resent: "A new code has been sent to your email.",
+    invalidCodeFormat: "Please enter a valid 6-digit code.",
+    attemptsLeft: "Invalid code. Attempts left: {n}.",
+    resendCooldown: "Please wait {n}s before requesting another code.",
+  },
+
   roles: { admin: "Administrator", user: "Student" },
   signup: {
     title: "Create account",
@@ -229,6 +245,14 @@ export const en = {
     category_in_use: "This category still has exams.",
     wrong_password: "The current password is wrong.",
     network: "No connection to the server.",
+    email_is_not_verified: "Your email address is not verified.",
+    invalid_code: "Invalid code. Please check the digits and try again.",
+    too_many_attempts: "Too many attempts. Please request a new code.",
+    invalid_or_expired_code:
+      "Code is invalid or expired. Please request a new one.",
+    email_already_verified: "This email is already verified. You can sign in.",
+    resend_cooldown: "Please wait a moment before requesting another code.",
+    email_send_failed: "Could not send the email. Please try again later.",
   },
 };
 

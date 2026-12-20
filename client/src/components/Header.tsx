@@ -81,11 +81,11 @@ export default function Header({ user, t }: { user: SessionUser; t: Dict }) {
               {initials || <User size={12} />}
             </span>
             <span className="hidden max-w-28 truncate md:inline">
-              <ScrambleText
-                text={user.name}
-                scrambleOnMount={false}
-                admin={user.role === "admin"}
-              />
+              {user.name === "Admin" ? (
+                <ScrambleText text={user.name} scrambleOnMount admin />
+              ) : (
+                user.name
+              )}
             </span>
           </Link>
 

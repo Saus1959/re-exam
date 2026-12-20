@@ -18,6 +18,7 @@ export async function ensureAdmin(): Promise<void> {
         email,
         passwordHash: await bcrypt.hash(password, 10),
         role: "admin",
+        emailVerified: true,
       });
     }
   }

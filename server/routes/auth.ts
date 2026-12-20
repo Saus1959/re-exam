@@ -4,6 +4,16 @@ import { ensureAdmin } from "../lib/admin-seed.ts";
 import { isValidPassword } from "../lib/password.ts";
 import { endSession, requireAuth, startSession } from "../middleware/auth.ts";
 import { User } from "../models/User.ts";
+import {
+  generateVerificationCode,
+  hashVerificationCode,
+  MAX_VERIFICATION_ATTEMPTS,
+  RESEND_COOLDOWN_MS,
+  RESEND_COOLDOWN_SECONDS,
+  VERIFICATION_CODE_TTL_MS,
+  verifyVerificationCode,
+} from "../lib/verification.ts";
+import { sendVerificationCode } from "../lib/mail.ts";
 
 export const authRouter = Router();
 const text = (v: unknown) => (typeof v === "string" ? v : "");
@@ -26,6 +36,13 @@ authRouter.post("/auth/login", async (req, res) => {
     );
     return void res.status(401).json({ error: "invalid_credentials" });
   }
+
+  if (!user.emailVerified) {
+    return void res
+      .status(403)
+      .json({ error: "email_is_not_verified", email: user.email });
+  }
+
   await startSession(res, String(user._id));
   res.json({ ok: true });
 });
@@ -34,6 +51,7 @@ authRouter.post("/auth/register", async (req, res) => {
   const name = text(req.body?.name).trim();
   const email = text(req.body?.email).trim().toLowerCase();
   const password = text(req.body?.password);
+
   if (
     name.length < 2 ||
     name.length > 80 ||
@@ -43,22 +61,90 @@ authRouter.post("/auth/register", async (req, res) => {
   ) {
     return void res.status(400).json({ error: "invalid_input" });
   }
-  if (await User.exists({ email }))
-    return void res.status(409).json({ error: "email_taken" });
-  try {
-    const user = await User.create({
-      name,
-      email,
-      passwordHash: await bcrypt.hash(password, 10),
-      role: "user",
-    });
-    await startSession(res, String(user._id));
-  } catch (err) {
-    if ((err as { code?: number }).code === 11000)
+
+  const existingUser = await User.findOne({ email });
+
+  if (existingUser) {
+    if (existingUser.emailVerified !== false) {
       return void res.status(409).json({ error: "email_taken" });
-    throw err;
+    }
+
+    const lastSentMs = existingUser.verificationLastSent?.getTime() ?? 0;
+    const elapsedMs = Date.now() - lastSentMs;
+
+    if (elapsedMs < RESEND_COOLDOWN_MS) {
+      const retryAfterSeconds = Math.ceil(
+        (RESEND_COOLDOWN_MS - elapsedMs) / 1000,
+      );
+      return void res.status(429).json({
+        error: "resend_cooldown",
+        retryAfterSeconds,
+      });
+    }
+
+    const code = generateVerificationCode();
+    const prevLastSent = existingUser.verificationLastSent;
+
+    existingUser.name = name;
+    existingUser.passwordHash = await bcrypt.hash(password, 10);
+    existingUser.verificationCodeHash = hashVerificationCode(code);
+    existingUser.verificationCodeExpires = new Date(
+      Date.now() + VERIFICATION_CODE_TTL_MS,
+    );
+    existingUser.verificationAttempts = 0;
+    existingUser.verificationLastSent = new Date();
+
+    await existingUser.save();
+
+    try {
+      await sendVerificationCode(existingUser.email, code);
+    } catch (err) {
+      existingUser.verificationLastSent = prevLastSent;
+      await existingUser.save();
+      console.error("Failed to send verification email:", err);
+      return void res.status(502).json({ error: "email_send_failed" });
+    }
+
+    return void res.status(200).json({
+      requiresVerification: true,
+      email: existingUser.email,
+      resendAfterSeconds: RESEND_COOLDOWN_SECONDS,
+    });
   }
-  res.status(201).json({ ok: true });
+
+  const code = generateVerificationCode();
+  const user = await User.create({
+    name,
+    email,
+    passwordHash: await bcrypt.hash(password, 10),
+    role: "user",
+    emailVerified: false,
+    verificationCodeHash: hashVerificationCode(code),
+    verificationCodeExpires: new Date(Date.now() + VERIFICATION_CODE_TTL_MS),
+    verificationAttempts: 0,
+    verificationLastSent: new Date(),
+  }).catch((err: unknown) => {
+    if ((err as { code?: number }).code === 11000) return null;
+    throw err;
+  });
+
+  if (!user) {
+    return void res.status(409).json({ error: "email_taken" });
+  }
+
+  try {
+    await sendVerificationCode(user.email, code);
+  } catch (err) {
+    await user.deleteOne();
+    console.error("Failed to send verification email:", err);
+    return void res.status(502).json({ error: "email_send_failed" });
+  }
+
+  res.status(201).json({
+    requiresVerification: true,
+    email: user.email,
+    resendAfterSeconds: RESEND_COOLDOWN_SECONDS,
+  });
 });
 
 authRouter.post("/auth/logout", (_req, res) => {
@@ -79,4 +165,119 @@ authRouter.put("/profile/password", requireAuth, async (req, res) => {
   user.passwordHash = await bcrypt.hash(password, 10);
   await user.save();
   res.json({ ok: true });
+});
+
+authRouter.post("/auth/verify-email", async (req, res) => {
+  const email = text(req.body?.email).trim().toLowerCase();
+  const code = text(req.body?.code).trim();
+
+  if (!/^\d{6}$/.test(code) || !email) {
+    return void res.status(400).json({ error: "invalid_input" });
+  }
+
+  const user = await User.findOne({ email }).select("+verificationCodeHash");
+
+  if (!user) {
+    return void res.status(400).json({ error: "invalid_or_expired_code" });
+  }
+
+  if (user.emailVerified) {
+    return void res.status(409).json({ error: "email_already_verified" });
+  }
+
+  if (!user.verificationCodeHash || !user.verificationCodeExpires) {
+    return void res.status(400).json({ error: "invalid_or_expired_code" });
+  }
+
+  if (user.verificationCodeExpires.getTime() < Date.now()) {
+    return void res.status(400).json({ error: "invalid_or_expired_code" });
+  }
+
+  if (user.verificationAttempts >= MAX_VERIFICATION_ATTEMPTS) {
+    return void res.status(429).json({ error: "too_many_attempts" });
+  }
+
+  const isVerified = verifyVerificationCode(code, user.verificationCodeHash);
+
+  if (!isVerified) {
+    user.verificationAttempts += 1;
+    await user.save();
+
+    if (user.verificationAttempts >= MAX_VERIFICATION_ATTEMPTS) {
+      return void res.status(429).json({ error: "too_many_attempts" });
+    }
+
+    return void res.status(400).json({
+      error: "invalid_code",
+      attemptsLeft: MAX_VERIFICATION_ATTEMPTS - user.verificationAttempts,
+    });
+  }
+
+  user.emailVerified = true;
+  user.verificationAttempts = 0;
+  user.verificationCodeHash = undefined;
+  user.verificationCodeExpires = undefined;
+  user.verificationLastSent = undefined;
+  await user.save();
+  await startSession(res, String(user._id));
+
+  res.status(200).json({
+    ok: true,
+  });
+});
+
+authRouter.post("/auth/resend-code", async (req, res) => {
+  const email = text(req.body?.email).trim().toLowerCase();
+
+  if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return void res.status(400).json({ error: "invalid_input" });
+  }
+
+  const user = await User.findOne({ email });
+
+  if (!user || user.emailVerified !== false) {
+    return void res.status(200).json({
+      ok: true,
+      resendAfterSeconds: RESEND_COOLDOWN_SECONDS,
+    });
+  }
+
+  const lastSentMs = user.verificationLastSent?.getTime() ?? 0;
+  const elapsedMs = Date.now() - lastSentMs;
+
+  if (elapsedMs < RESEND_COOLDOWN_MS) {
+    const retryAfterSeconds = Math.ceil(
+      (RESEND_COOLDOWN_MS - elapsedMs) / 1000,
+    );
+    return void res.status(429).json({
+      error: "resend_cooldown",
+      retryAfterSeconds,
+    });
+  }
+
+  const code = generateVerificationCode();
+  const prevLastSent = user.verificationLastSent;
+
+  user.verificationCodeHash = hashVerificationCode(code);
+  user.verificationCodeExpires = new Date(
+    Date.now() + VERIFICATION_CODE_TTL_MS,
+  );
+  user.verificationAttempts = 0;
+  user.verificationLastSent = new Date();
+
+  await user.save();
+
+  try {
+    await sendVerificationCode(user.email, code);
+  } catch (err) {
+    user.verificationLastSent = prevLastSent;
+    await user.save();
+    console.error("Failed to send verification email:", err);
+    return void res.status(502).json({ error: "email_send_failed" });
+  }
+
+  res.status(200).json({
+    ok: true,
+    resendAfterSeconds: RESEND_COOLDOWN_SECONDS,
+  });
 });
