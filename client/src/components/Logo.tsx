@@ -8,6 +8,7 @@ interface LogoProps {
   href?: string;
   showImport?: boolean;
   size?: "sm" | "md";
+  /** "white" is for always-dark surfaces: fixed colors, so the dark theme cannot dim them. */
   color?: "black" | "white";
 }
 
@@ -19,6 +20,16 @@ export default function Logo({
 }: LogoProps) {
   const boxSize = size === "sm" ? "size-7 text-[11px]" : "size-8 text-xs";
   const textSize = size === "sm" ? "text-base" : "text-lg";
+  const palette =
+    color === "white"
+      ? {
+          word: "text-white",
+          badge: "border-white/15 bg-white/10 text-[#d4d4d8]",
+        }
+      : {
+          word: "text-navy",
+          badge: "border-zinc-200 bg-zinc-100 text-zinc-500",
+        };
 
   return (
     <Link
@@ -34,19 +45,21 @@ export default function Logo({
           {"{:_}"}
         </motion.span>
         <span
-          className={`font-mono ${textSize} font-bold tracking-tight ${color === "black" ? "color-navy" : "color-zinc-600"}`}
+          className={`font-mono ${textSize} font-bold tracking-tight ${palette.word}`}
         >
           <ScrambleText text="re:exam" scrambleOnMount={false} />
         </span>
-        <span className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+        <span
+          className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${palette.badge}`}
+        >
           esm
         </span>
       </span>
 
       {showImport && (
-        <code className="font-mono text-xs text-zinc-400">
+        <code className="font-mono text-xs text-[#d4d4d8]">
           <span className="text-sky-400">import</span> {"{ "}
-          <span className="text-zinc-100">exam</span>
+          <span className="text-white">exam</span>
           {" } "}
           <span className="text-sky-400">from</span>{" "}
           <span className="text-emerald-400">
