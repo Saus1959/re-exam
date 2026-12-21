@@ -3,46 +3,19 @@ import nodemailer, { type Transporter } from "nodemailer";
 
 let cachedTransporter: Transporter | null = null;
 
-export function getTransporter(): Transporter {
-  if (cachedTransporter) return cachedTransporter;
+function buildVerificationHtml(code: string, logoSrc?: string): string {
+  const logoCell = logoSrc
+    ? `<td valign="middle" style="padding-right: 12px; vertical-align: middle;">
+            <img
+              src="${logoSrc}"
+              alt="Re:exam logo"
+              height="40"
+              style="display: block; height: 40px; width: auto; border: 0;"
+            />
+          </td>`
+    : "";
 
-  const smtpHost = process.env.SMTP_HOST;
-  const smtpPort = Number(process.env.SMTP_PORT) || 587;
-  const smtpUser = process.env.SMTP_USER;
-  const smtpPass = process.env.SMTP_PASS;
-
-  if (!smtpHost || !smtpUser || !smtpPass) {
-    throw new Error("SMTP settings are not defined in .env");
-  }
-
-  cachedTransporter = nodemailer.createTransport({
-    host: smtpHost,
-    port: smtpPort,
-    secure: smtpPort === 465,
-    auth: {
-      user: smtpUser,
-      pass: smtpPass,
-    },
-    connectionTimeout: 5000, // максимум 5 с на подключение к SMTP-серверу
-    greetingTimeout: 5000, // максимум 5 с на приветствие от сервера
-    socketTimeout: 8000, // максимум 8 с на ожидание ответа при отправке
-  });
-
-  return cachedTransporter;
-}
-
-export const sendVerificationCode = async (to: string, code: string) => {
-  const smtpFrom = process.env.SMTP_FROM || process.env.SMTP_USER;
-
-  if (!smtpFrom) {
-    throw new Error("SMTP_USER or SMTP_FROM are not defined in .env");
-  }
-
-  await getTransporter().sendMail({
-    from: smtpFrom,
-    to,
-    subject: "Verification code",
-    html: `<!doctype html>
+  return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -55,24 +28,17 @@ export const sendVerificationCode = async (to: string, code: string) => {
         <td align="center">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 480px; background-color: #ffffff; border-radius: 12px; border: 1px solid #e5e7eb;">
             <tr>
-    <td style="padding: 32px 32px 16px 32px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-        <tr>
-            <td valign="middle" style="padding-right: 12px; vertical-align: middle;">
-            <img
-                src="cid:reexam-logo"
-                alt="Re:exam logo"
-                height="40"
-                style="display: block; height: 40px; width: auto; border: 0;"
-            />
-            </td>
-            <td valign="middle" style="vertical-align: middle; font-size: 20px; font-weight: 700; line-height: 1.2; color: #111827;">
-            Re:exam - Verify your email
-            </td>
-        </tr>
-        </table>
-    </td>
-    </tr>
+              <td style="padding: 32px 32px 16px 32px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    ${logoCell}
+                    <td valign="middle" style="vertical-align: middle; font-size: 20px; font-weight: 700; line-height: 1.2; color: #111827;">
+                      Re:exam - Verify your email
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
             <tr>
               <td style="padding: 0 32px 24px 32px; font-size: 14px; line-height: 1.5; color: #4b5563;">
                 Use the verification code below to confirm your email and finish signing up.
@@ -100,7 +66,91 @@ export const sendVerificationCode = async (to: string, code: string) => {
       </tr>
     </table>
   </body>
-</html>`,
+</html>`;
+}
+
+export function getTransporter(): Transporter {
+  if (cachedTransporter) return cachedTransporter;
+
+  const smtpHost = process.env.SMTP_HOST;
+  const smtpPort = Number(process.env.SMTP_PORT) || 587;
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+
+  if (!smtpHost || !smtpUser || !smtpPass) {
+    throw new Error("SMTP settings are not defined in .env");
+  }
+
+  cachedTransporter = nodemailer.createTransport({
+    host: smtpHost,
+    port: smtpPort,
+    secure: smtpPort === 465,
+    auth: {
+      user: smtpUser,
+      pass: smtpPass,
+    },
+    connectionTimeout: 5000,
+    greetingTimeout: 5000,
+    socketTimeout: 8000,
+  });
+
+  return cachedTransporter;
+}
+
+async function sendViaBrevo(to: string, code: string): Promise<void> {
+  const apiKey = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.MAIL_FROM_EMAIL || process.env.SMTP_USER;
+  const senderName = process.env.MAIL_FROM_NAME || "Re:exam";
+  const logoUrl = process.env.MAIL_LOGO_URL?.trim() || undefined;
+
+  if (!apiKey || !senderEmail) {
+    throw new Error("BREVO_API_KEY or MAIL_FROM_EMAIL are not defined");
+  }
+
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      "api-key": apiKey,
+    },
+    body: JSON.stringify({
+      sender: { name: senderName, email: senderEmail },
+      to: [{ email: to }],
+      subject: "Verification code",
+      htmlContent: buildVerificationHtml(code, logoUrl),
+      textContent: `${code}`,
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+
+  if (!res.ok) {
+    const details = await res.text().catch(() => "");
+    throw new Error(`Brevo API ${res.status}: ${details}`);
+  }
+}
+
+export const sendVerificationCode = async (to: string, code: string) => {
+  const brevoApiKey = process.env.BREVO_API_KEY?.trim();
+
+  console.log("[mail] mode:", brevoApiKey ? "brevo" : "smtp");
+
+  if (brevoApiKey) {
+    await sendViaBrevo(to, code);
+    return;
+  }
+
+  const smtpFrom = (process.env.SMTP_FROM || process.env.SMTP_USER)?.trim();
+
+  if (!smtpFrom) {
+    throw new Error("SMTP_USER or SMTP_FROM are not defined in .env");
+  }
+
+  await getTransporter().sendMail({
+    from: smtpFrom,
+    to,
+    subject: "Verification code",
+    html: buildVerificationHtml(code, "cid:reexam-logo"),
     text: `${code}`,
     attachments: [
       {

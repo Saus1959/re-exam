@@ -1,9 +1,8 @@
 import bcrypt from "bcryptjs";
 import { Router } from "express";
 import { ensureAdmin } from "../lib/admin-seed.ts";
+import { sendVerificationCode } from "../lib/mail.ts";
 import { isValidPassword } from "../lib/password.ts";
-import { endSession, requireAuth, startSession } from "../middleware/auth.ts";
-import { User } from "../models/User.ts";
 import {
   generateVerificationCode,
   hashVerificationCode,
@@ -13,7 +12,8 @@ import {
   VERIFICATION_CODE_TTL_MS,
   verifyVerificationCode,
 } from "../lib/verification.ts";
-import { sendVerificationCode } from "../lib/mail.ts";
+import { endSession, requireAuth, startSession } from "../middleware/auth.ts";
+import { User } from "../models/User.ts";
 
 export const authRouter = Router();
 const text = (v: unknown) => (typeof v === "string" ? v : "");
@@ -62,10 +62,12 @@ authRouter.post("/auth/register", async (req, res) => {
     return void res.status(400).json({ error: "invalid_input" });
   }
 
-  const existingUser = await User.findOne({ email });
+  const existingUser = await User.findOne({ email }).select(
+    "+verificationCodeHash",
+  );
 
   if (existingUser) {
-    if (existingUser.emailVerified !== false) {
+    if (existingUser.emailVerified) {
       return void res.status(409).json({ error: "email_taken" });
     }
 
@@ -83,7 +85,14 @@ authRouter.post("/auth/register", async (req, res) => {
     }
 
     const code = generateVerificationCode();
-    const prevLastSent = existingUser.verificationLastSent;
+    const prev = {
+      name: existingUser.name,
+      passwordHash: existingUser.passwordHash,
+      verificationCodeHash: existingUser.verificationCodeHash,
+      verificationCodeExpires: existingUser.verificationCodeExpires,
+      verificationAttempts: existingUser.verificationAttempts,
+      verificationLastSent: existingUser.verificationLastSent,
+    };
 
     existingUser.name = name;
     existingUser.passwordHash = await bcrypt.hash(password, 10);
@@ -99,8 +108,15 @@ authRouter.post("/auth/register", async (req, res) => {
     try {
       await sendVerificationCode(existingUser.email, code);
     } catch (err) {
-      existingUser.verificationLastSent = prevLastSent;
-      await existingUser.save();
+      existingUser.name = prev.name;
+      existingUser.passwordHash = prev.passwordHash;
+      existingUser.verificationCodeHash = prev.verificationCodeHash;
+      existingUser.verificationCodeExpires = prev.verificationCodeExpires;
+      existingUser.verificationAttempts = prev.verificationAttempts;
+      existingUser.verificationLastSent = prev.verificationLastSent;
+      await existingUser.save().catch((rollbackErr) => {
+        console.error("Failed to rollback verification state:", rollbackErr);
+      });
       console.error("Failed to send verification email:", err);
       return void res.status(502).json({ error: "email_send_failed" });
     }
@@ -136,7 +152,9 @@ authRouter.post("/auth/register", async (req, res) => {
     await sendVerificationCode(user.email, code);
     console.log(`[register] : ${user.email}, ${user.name} tried to register`);
   } catch (err) {
-    await user.deleteOne();
+    await user.deleteOne().catch((deleteErr) => {
+      console.error("Failed to delete unverified user:", deleteErr);
+    });
     console.error("Failed to send verification email:", err);
     return void res.status(502).json({ error: "email_send_failed" });
   }
@@ -234,9 +252,9 @@ authRouter.post("/auth/resend-code", async (req, res) => {
     return void res.status(400).json({ error: "invalid_input" });
   }
 
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ email }).select("+verificationCodeHash");
 
-  if (!user || user.emailVerified !== false) {
+  if (!user || user.emailVerified) {
     return void res.status(200).json({
       ok: true,
       resendAfterSeconds: RESEND_COOLDOWN_SECONDS,
@@ -257,7 +275,12 @@ authRouter.post("/auth/resend-code", async (req, res) => {
   }
 
   const code = generateVerificationCode();
-  const prevLastSent = user.verificationLastSent;
+  const prev = {
+    verificationCodeHash: user.verificationCodeHash,
+    verificationCodeExpires: user.verificationCodeExpires,
+    verificationAttempts: user.verificationAttempts,
+    verificationLastSent: user.verificationLastSent,
+  };
 
   user.verificationCodeHash = hashVerificationCode(code);
   user.verificationCodeExpires = new Date(
@@ -271,8 +294,13 @@ authRouter.post("/auth/resend-code", async (req, res) => {
   try {
     await sendVerificationCode(user.email, code);
   } catch (err) {
-    user.verificationLastSent = prevLastSent;
-    await user.save();
+    user.verificationCodeHash = prev.verificationCodeHash;
+    user.verificationCodeExpires = prev.verificationCodeExpires;
+    user.verificationAttempts = prev.verificationAttempts;
+    user.verificationLastSent = prev.verificationLastSent;
+    await user.save().catch((rollbackErr) => {
+      console.error("Failed to rollback verification state:", rollbackErr);
+    });
     console.error("Failed to send verification email:", err);
     return void res.status(502).json({ error: "email_send_failed" });
   }
