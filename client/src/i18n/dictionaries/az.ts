@@ -24,6 +24,7 @@ export const az: Dict = {
     status: "Status",
     view: "Bax",
     empty: "Hələlik heç nə yoxdur.",
+    reset: "Sıfırla",
   },
   roles: { admin: "Administrator", user: "Tələbə" },
   signup: {
@@ -54,6 +55,8 @@ export const az: Dict = {
     current: "Cari parol",
     next: "Yeni parol (min. 8)",
     saved: "Parol dəyişdirildi.",
+    subtitle: "Hesab məlumatlarınız və parolun dəyişdirilməsi.",
+    changePassword: "Parolu dəyiş",
   },
   cats: {
     title: "Kateqoriyalar",
@@ -74,6 +77,7 @@ export const az: Dict = {
     average: "Orta bal",
     accuracy: "Dəqiqlik",
     points: "Xal",
+    subtitle: "Tələbələrin ümumi nəticələri və reytinqi.",
   },
   nav: {
     profile: "Profil",
@@ -92,6 +96,12 @@ export const az: Dict = {
     password: "Parol",
     submit: "Daxil ol",
     create: "Hesab yaradın",
+    showPassword: "Parolu göstər",
+    hidePassword: "Parolu gizlət",
+    heroTag: "AZ / EN imtahan platforması",
+    heroTitle: "Biliklərinizi real imtahan şəraitində yoxlayın.",
+    heroSubtitle:
+      "Vaxt məhdudiyyətli testlər, dəqiq nəticələr və cavabların ətraflı icmalı.",
   },
   home: {
     title: "Mövcud imtahanlar",
@@ -128,6 +138,7 @@ export const az: Dict = {
     questions: "Suallar",
   },
   result: {
+    explanation: "İzah",
     passed: "Keçdiniz",
     failed: "Keçmədiniz",
     correctOf: "{total} sualdan {score} düzgün",

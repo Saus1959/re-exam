@@ -16,6 +16,8 @@ try {
 if (process.env.DNS_SERVERS) dns.setServers(process.env.DNS_SERVERS.split(","));
 
 const app = express();
+
+app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.get("/health", (_req, res) => void res.json({ ok: true }));
 
@@ -53,7 +55,9 @@ const port = Number(process.env.PORT) || 4000;
 connectDB()
   .then((db) => {
     console.log(`MongoDB connected (database: ${db.connection.name})`);
-    app.listen(port, () => console.log(`server is running on port ${port}`));
+    app.listen(port, "0.0.0.0", () =>
+      console.log(`server is running on port ${port}`),
+    );
   })
   .catch((err: Error) => {
     console.error("MongoDB connection failed:", err.message);
