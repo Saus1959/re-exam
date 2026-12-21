@@ -134,6 +134,7 @@ authRouter.post("/auth/register", async (req, res) => {
 
   try {
     await sendVerificationCode(user.email, code);
+    console.log(`[register] : ${user.email}, ${user.name} tried to register`);
   } catch (err) {
     await user.deleteOne();
     console.error("Failed to send verification email:", err);
