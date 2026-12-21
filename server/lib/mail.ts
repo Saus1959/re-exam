@@ -23,6 +23,9 @@ export function getTransporter(): Transporter {
       user: smtpUser,
       pass: smtpPass,
     },
+    connectionTimeout: 5000, // максимум 5 с на подключение к SMTP-серверу
+    greetingTimeout: 5000, // максимум 5 с на приветствие от сервера
+    socketTimeout: 8000, // максимум 8 с на ожидание ответа при отправке
   });
 
   return cachedTransporter;
