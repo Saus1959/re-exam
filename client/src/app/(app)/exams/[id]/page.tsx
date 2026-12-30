@@ -10,6 +10,8 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AttemptsTable from "@/components/AttemptsTable";
+import ExamComments from "@/components/ExamComments";
+import ExamSourceBadge from "@/components/ExamSourceBadge";
 import StartExamButton from "@/components/StartExamButton";
 import { btnGhost, cardCls, diffBadgeCls } from "@/components/ui";
 import { fmt, pick } from "@/i18n";
@@ -28,7 +30,14 @@ export default async function ExamPage({
   const user = await requireUser();
   const { id } = await params;
   const exam = await getExam(id);
-  if (!exam || (!exam.published && user.role !== "admin")) notFound();
+  if (!exam) notFound();
+
+  const status = exam.status ?? (exam.published ? "published" : "draft");
+  const isPublished = status === "published";
+  const canManage =
+    user.role === "admin" ||
+    (exam.author != null && String(exam.author) === user.id);
+  if (!isPublished && !canManage) notFound();
 
   const { t, locale } = await getDict();
   const [allAttempts, categories] = await Promise.all([
@@ -37,6 +46,15 @@ export default async function ExamPage({
   ]);
   const attempts = allAttempts.filter((a) => a.examId === id);
   const category = categories.find((c) => c.id === exam.category);
+
+  const statusLabel =
+    status === "draft"
+      ? locale === "az"
+        ? "Qaralama"
+        : "Draft"
+      : locale === "az"
+        ? "Arxiv"
+        : "Archived";
 
   return (
     <div className="space-y-8">
@@ -55,8 +73,14 @@ export default async function ExamPage({
             </span>
           )}
           <span className={diffBadgeCls[exam.difficulty]}>
-            {t.diff[exam.difficulty]}
+            {t.diff[exam.difficulty as keyof typeof t.diff]}
           </span>
+          <ExamSourceBadge source={exam.source} locale={locale} />
+          {!isPublished && (
+            <span className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-mono text-xs font-medium text-amber-700">
+              {statusLabel}
+            </span>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -68,7 +92,6 @@ export default async function ExamPage({
           </p>
         </div>
 
-        {/* Key Metrics Bar */}
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3.5">
             <HelpCircle size={18} className="text-brand" />
@@ -105,7 +128,6 @@ export default async function ExamPage({
           </div>
         </div>
 
-        {/* Rules */}
         <div className="rounded-lg border border-zinc-200 bg-zinc-50/50 p-4">
           <h2 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500">
             {t.exam.rules}
@@ -133,9 +155,14 @@ export default async function ExamPage({
           </ul>
         </div>
 
-        <div className="pt-1">
-          <StartExamButton examId={exam.id} resume={attempts.some(isActive)} />
-        </div>
+        {isPublished && (
+          <div className="pt-1">
+            <StartExamButton
+              examId={exam.id}
+              resume={attempts.some(isActive)}
+            />
+          </div>
+        )}
       </section>
 
       <section className="space-y-3">
@@ -148,6 +175,13 @@ export default async function ExamPage({
           <AttemptsTable attempts={attempts} locale={locale} t={t} />
         )}
       </section>
+
+      <ExamComments
+        examId={exam.id}
+        locale={locale}
+        isAdmin={user.role === "admin"}
+        isPublished={isPublished}
+      />
     </div>
   );
 }

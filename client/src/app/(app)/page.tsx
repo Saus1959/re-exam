@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import ExamSourceBadge from "@/components/ExamSourceBadge";
 import {
   btnGhost,
   btnPrimary,
@@ -31,16 +33,12 @@ type Query = {
   q?: string;
   category?: string;
   difficulty?: string;
+  source?: string;
   status?: string;
 };
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<Query>;
-}) {
-  const query = await searchParams;
-  const user = await requireUser();
+async function HomeContent({ searchParams }: { searchParams: Promise<Query> }) {
+  const [query, user] = await Promise.all([searchParams, requireUser()]);
   if (user.role === "admin") redirect("/admin");
 
   const { t, locale } = await getDict();
@@ -49,6 +47,11 @@ export default async function HomePage({
     listAttemptsForUser(user.id),
     listCategories(),
   ]);
+
+  const sourceCopy =
+    locale === "az"
+      ? { label: "Mənbə", official: "Rəsmi", community: "İcma" }
+      : { label: "Source", official: "Official", community: "Community" };
 
   const catMap = new Map(categories.map((c) => [c.id, pick(c.name, locale)]));
   const countByCategory = new Map<string, number>();
@@ -64,16 +67,23 @@ export default async function HomePage({
   }
 
   const q = String(query.q ?? "").toLowerCase();
-  const shown = exams.filter(
-    (x) =>
+  const shown = exams.filter((x) => {
+    const examSource = x.source ?? "official";
+    return (
       `${x.title.az} ${x.title.en}`.toLowerCase().includes(q) &&
       (!query.category || x.category === query.category) &&
       (!query.difficulty || x.difficulty === query.difficulty) &&
-      (!query.status || best.has(x.id) === (query.status === "taken")),
-  );
+      (!query.source || examSource === query.source) &&
+      (!query.status || best.has(x.id) === (query.status === "taken"))
+    );
+  });
 
   const hasFilters = Boolean(
-    query.q || query.category || query.difficulty || query.status,
+    query.q ||
+    query.category ||
+    query.difficulty ||
+    query.source ||
+    query.status,
   );
 
   const chip = (id: string, label: string, count: number) => {
@@ -102,7 +112,6 @@ export default async function HomePage({
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-5">
         <div>
           <p className="font-mono text-xs font-semibold text-brand">
@@ -125,7 +134,6 @@ export default async function HomePage({
         </div>
       </div>
 
-      {/* Category Chips + Filter Bar */}
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
           {chip("", t.cats.all, exams.length)}
@@ -166,6 +174,16 @@ export default async function HomePage({
             ))}
           </select>
           <select
+            name="source"
+            defaultValue={query.source}
+            aria-label={sourceCopy.label}
+            className={`${inputCls} sm:max-w-44`}
+          >
+            <option value="">{sourceCopy.label}</option>
+            <option value="official">{sourceCopy.official}</option>
+            <option value="community">{sourceCopy.community}</option>
+          </select>
+          <select
             name="status"
             defaultValue={query.status}
             aria-label={t.common.status}
@@ -186,7 +204,6 @@ export default async function HomePage({
         </form>
       </div>
 
-      {/* Exam Cards Grid */}
       {shown.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-300 bg-surface p-12 text-center">
           <p className="text-sm text-zinc-500">{t.home.empty}</p>
@@ -211,13 +228,19 @@ export default async function HomePage({
                     className="group flex h-full flex-col justify-between p-5"
                   >
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="truncate font-mono text-[11px] font-medium text-zinc-500">
                           {catName ? `#${catName}` : "#general"}
                         </span>
-                        <span className={diffBadgeCls[exam.difficulty]}>
-                          {t.diff[exam.difficulty]}
-                        </span>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <ExamSourceBadge
+                            source={exam.source}
+                            locale={locale}
+                          />
+                          <span className={diffBadgeCls[exam.difficulty]}>
+                            {t.diff[exam.difficulty]}
+                          </span>
+                        </div>
                       </div>
 
                       <div>
@@ -289,5 +312,50 @@ export default async function HomePage({
         </StaggerGrid>
       )}
     </div>
+  );
+}
+
+function HomePageFallback() {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200 pb-5">
+        <div className="space-y-2">
+          <div className="h-4 w-32 animate-pulse rounded bg-zinc-200/70" />
+          <div className="h-8 w-56 animate-pulse rounded-lg bg-zinc-200/70" />
+          <div className="h-4 w-72 animate-pulse rounded bg-zinc-200/50" />
+        </div>
+        <div className="flex gap-2">
+          <div className="h-6 w-20 animate-pulse rounded-full bg-zinc-200/60" />
+          <div className="h-6 w-16 animate-pulse rounded-full bg-zinc-200/60" />
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <div className="h-8 w-20 animate-pulse rounded-lg bg-zinc-200/60" />
+          <div className="h-8 w-28 animate-pulse rounded-lg bg-zinc-200/60" />
+          <div className="h-8 w-24 animate-pulse rounded-lg bg-zinc-200/60" />
+        </div>
+        <div className="h-10 w-full animate-pulse rounded-lg bg-zinc-200/50" />
+      </div>
+
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="h-52 animate-pulse rounded-xl bg-zinc-200/60" />
+        <div className="h-52 animate-pulse rounded-xl bg-zinc-200/60" />
+        <div className="h-52 animate-pulse rounded-xl bg-zinc-200/60" />
+      </div>
+    </div>
+  );
+}
+
+export default function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Query>;
+}) {
+  return (
+    <Suspense fallback={<HomePageFallback />}>
+      <HomeContent searchParams={searchParams} />
+    </Suspense>
   );
 }

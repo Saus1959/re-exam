@@ -253,6 +253,29 @@ export const en = {
     email_already_verified: "This email is already verified. You can sign in.",
     resend_cooldown: "Please wait a moment before requesting another code.",
     email_send_failed: "Could not send the email. Please try again later.",
+    TOO_MANY_REQUESTS: "Too many requests. Please try again later.",
+    ROUTE_NOT_FOUND: "Requested route was not found.",
+    INVALID_JSON: "Invalid request format.",
+    PAYLOAD_TOO_LARGE: "Request payload is too large.",
+    INVALID_ID: "Invalid identifier.",
+    DUPLICATE_ENTRY: "This record already exists.",
+    VALIDATION_ERROR: "Please check the entered data.",
+    INTERNAL_ERROR:
+      "Something went wrong on the server. Please try again later.",
+    UNAUTHORIZED: "Please sign in to continue.",
+    FORBIDDEN: "You do not have permission to perform this action.",
+    NOT_FOUND: "Item not found.",
+    EMAIL_NOT_VERIFIED: "Please verify your email address first.",
+    ALREADY_AUTHOR: "You already have author permissions.",
+    APPLICATION_PENDING: "You already have a pending application.",
+    APPLICATION_COOLDOWN: "Please wait before submitting a new application.",
+    APPLICATION_ALREADY_REVIEWED: "This application has already been reviewed.",
+    USER_NOT_AUTHOR: "This user does not have the author role.",
+    EXAM_NOT_READY_TO_PUBLISH:
+      "Add at least one valid question before publishing.",
+    TEST_NOT_PUBLISHED: "Comments are available only on published exams.",
+    COMMENT_LIMIT_REACHED:
+      "You have reached the 2-comment limit for this exam.",
   },
 };
 

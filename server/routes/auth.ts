@@ -14,13 +14,14 @@ import {
 } from "../lib/verification.ts";
 import { endSession, requireAuth, startSession } from "../middleware/auth.ts";
 import { User } from "../models/User.ts";
+import { authLimiter, emailLimiter } from "../middleware/rateLimit.ts";
 
 export const authRouter = Router();
 const text = (v: unknown) => (typeof v === "string" ? v : "");
 
 authRouter.get("/me", requireAuth, (req, res) => void res.json(req.user));
 
-authRouter.post("/auth/login", async (req, res) => {
+authRouter.post("/auth/login", authLimiter, async (req, res) => {
   const email = text(req.body?.email).trim().toLowerCase();
   const password = text(req.body?.password);
   if (!email || !password)
@@ -47,7 +48,7 @@ authRouter.post("/auth/login", async (req, res) => {
   res.json({ ok: true });
 });
 
-authRouter.post("/auth/register", async (req, res) => {
+authRouter.post("/auth/register", authLimiter, async (req, res) => {
   const name = text(req.body?.name).trim();
   const email = text(req.body?.email).trim().toLowerCase();
   const password = text(req.body?.password);
@@ -186,7 +187,7 @@ authRouter.put("/profile/password", requireAuth, async (req, res) => {
   res.json({ ok: true });
 });
 
-authRouter.post("/auth/verify-email", async (req, res) => {
+authRouter.post("/auth/verify-email", authLimiter, async (req, res) => {
   const email = text(req.body?.email).trim().toLowerCase();
   const code = text(req.body?.code).trim();
 
@@ -245,7 +246,7 @@ authRouter.post("/auth/verify-email", async (req, res) => {
   });
 });
 
-authRouter.post("/auth/resend-code", async (req, res) => {
+authRouter.post("/auth/resend-code", emailLimiter, async (req, res) => {
   const email = text(req.body?.email).trim().toLowerCase();
 
   if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

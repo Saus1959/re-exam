@@ -255,5 +255,28 @@ export const az: Dict = {
     resend_cooldown: "Yeni kod göndərməzdən əvvəl bir az gözləyin.",
     email_send_failed:
       "E-poçt göndərilə bilmədi. Bir az sonra yenidən cəhd edin.",
+    TOO_MANY_REQUESTS:
+      "Çox sayda sorğu göndərdiniz. Zəhmət olmasa bir az sonra yenidən cəhd edin.",
+    ROUTE_NOT_FOUND: "Sorğu edilən ünvan tapılmadı.",
+    INVALID_JSON: "Göndərilən məlumatların formatı yanlışdır.",
+    PAYLOAD_TOO_LARGE: "Göndərilən məlumatın həcmi çox böyükdür.",
+    INVALID_ID: "Yanlış identifikator.",
+    DUPLICATE_ENTRY: "Bu məlumat artıq mövcuddur.",
+    VALIDATION_ERROR: "Daxil edilən məlumatlar düzgün deyil.",
+    INTERNAL_ERROR:
+      "Server xətası baş verdi. Zəhmət olmasa bir az sonra yenidən cəhd edin.",
+    UNAUTHORIZED: "Davam etmək üçün hesaba daxil olun.",
+    FORBIDDEN: "Bu əməliyyat üçün icazəniz yoxdur.",
+    NOT_FOUND: "Məlumat tapılmadı.",
+    EMAIL_NOT_VERIFIED: "Əvvəlcə e-poçt ünvanınızı təsdiqləyin.",
+    ALREADY_AUTHOR: "Sizdə artıq müəllif hüququ var.",
+    APPLICATION_PENDING: "Artıq baxılmaqda olan müraciətiniz var.",
+    APPLICATION_COOLDOWN: "Yeni müraciət göndərmək üçün bir az gözləyin.",
+    APPLICATION_ALREADY_REVIEWED: "Bu müraciət artıq nəzərdən keçirilib.",
+    USER_NOT_AUTHOR: "Bu istifadəçinin müəllif rolu yoxdur.",
+    EXAM_NOT_READY_TO_PUBLISH:
+      "Dərc etməzdən əvvəl ən azı bir düzgün sual əlavə edin.",
+    TEST_NOT_PUBLISHED: "Şərhlər yalnız dərc edilmiş testlərdə mümkündür.",
+    COMMENT_LIMIT_REACHED: "Bu test üçün 2 şərh limitinə çatdınız.",
   },
 };

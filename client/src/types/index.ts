@@ -1,4 +1,4 @@
-export type Role = "admin" | "user";
+export type Role = "admin" | "author" | "user";
 export type Locale = "en" | "az";
 
 export interface Localized {
@@ -37,6 +37,11 @@ export interface ExamInput {
 
 export interface ExamDTO extends ExamInput {
   id: string;
+  author?: string | null;
+  source?: "official" | "community";
+  status?: "draft" | "published" | "archived";
+  publishedAt?: string | null;
+  archivedAt?: string | null;
 }
 
 export type AttemptStatus = "in_progress" | "finished";

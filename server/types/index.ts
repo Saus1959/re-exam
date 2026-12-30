@@ -1,4 +1,5 @@
-export type Role = "admin" | "user";
+export type Role = "admin" | "author" | "user";
+
 export type Locale = "en" | "az";
 
 export interface Localized {
