@@ -45,22 +45,21 @@ async function AdminUsersContent() {
                       )
                     ) : (
                       <RoleSelect userId={u.id} role={u.role} />
-                    )}{" "}
-                  </td>{" "}
+                    )}
+                  </td>
                   <td className={`${tdCls} text-zinc-500`}>
                     {formatDate(u.createdAt, locale)}
                   </td>
                   <td className={`${tdCls} text-right`}>
                     {u.id === me.id ? (
                       <span className="text-xs text-zinc-500">
-                        {t.adminUsers.you}{" "}
+                        {t.adminUsers.you}
                       </span>
                     ) : (
                       <div className="inline-flex items-center justify-end gap-2">
-                        {" "}
                         {u.role === "author" && (
                           <RevokeAuthorButton userId={u.id} locale={locale} />
-                        )}{" "}
+                        )}
                         <DeleteButton url={`/api/users/${u.id}`} />
                       </div>
                     )}
