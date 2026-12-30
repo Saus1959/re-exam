@@ -2,12 +2,16 @@ import dns from "node:dns";
 import cookieParser from "cookie-parser";
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
-import { connectDB } from "./lib/mongodb.ts";
+import { connectDB, pingDB } from "./lib/mongodb.ts";
 import { loadUser } from "./middleware/auth.ts";
 import { attemptsRouter } from "./routes/attempts.ts";
 import { authRouter } from "./routes/auth.ts";
 import { contentRouter } from "./routes/content.ts";
 import { usersRouter } from "./routes/users.ts";
+import { logger } from "./lib/logger.ts";
+import { httpLogger } from "./middleware/httpLogger.ts";
+import { notFoundHandler } from "./middleware/notFound.ts";
+import { errorHandler } from "./middleware/errorHandler.ts";
 
 try {
   process.loadEnvFile(); // reads .env, so plain `node app.ts` works
@@ -19,7 +23,21 @@ const app = express();
 
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
+app.use(httpLogger);
+app.use("/api", notFoundHandler);
+app.use(errorHandler);
+
 app.get("/health", (_req, res) => void res.json({ ok: true }));
+
+app.get("/ready", async (req, res) => {
+  try {
+    await pingDB();
+    res.json({ ok: true, db: "up" });
+  } catch (err) {
+    req.log.warn({ err }, "Readiness check failed!");
+    res.status(503).json({ ok: false, db: "down" });
+  }
+});
 
 app.use(
   "/api",
@@ -56,10 +74,10 @@ connectDB()
   .then((db) => {
     console.log(`MongoDB connected (database: ${db.connection.name})`);
     app.listen(port, "0.0.0.0", () =>
-      console.log(`server is running on port ${port}`),
+      logger.info(`server is running on port ${port}`),
     );
   })
   .catch((err: Error) => {
-    console.error("MongoDB connection failed:", err.message);
+    logger.fatal({ err }, "MongoDB connection failed");
     process.exit(1);
   });
