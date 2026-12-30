@@ -52,3 +52,9 @@ export async function pingDB(timeoutMs = 2000): Promise<void> {
     if (timer) clearTimeout(timer);
   }
 }
+
+export async function closeDB(): Promise<void> {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
+}
