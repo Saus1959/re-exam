@@ -374,12 +374,12 @@ export function VerifyEmailForm({
       onSubmit={handleSubmit}
       className="mx-auto w-full min-w-0 max-w-sm rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900"
     >
-      <h2 className="break-words text-lg font-semibold leading-snug text-zinc-900 sm:text-xl dark:text-zinc-100">
+      <h2 className="break-words text-lg font-semibold leading-snug text-zinc-900 sm:text-xl dark:text-zinc-400">
         {t.verifyEmail.title}
       </h2>
       <p className="mt-1.5 break-words text-sm text-zinc-600 dark:text-zinc-400">
         {subtitleBefore}
-        <span className="break-all font-medium text-zinc-900 dark:text-zinc-100">
+        <span className="break-all font-medium text-zinc-900 dark:text-zinc-600">
           {email}
         </span>
         {subtitleAfter}
@@ -405,7 +405,7 @@ export function VerifyEmailForm({
             onKeyDown={(e) => handleKeyDown(index, e)}
             onPaste={(e) => handlePaste(index, e)}
             onFocus={(e) => e.currentTarget.select()}
-            className="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-white p-0 text-center text-base font-semibold text-zinc-900 outline-none transition focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/15 disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:text-lg dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-zinc-100 dark:focus:ring-zinc-100/15"
+            className="h-11 w-full min-w-0 rounded-lg border border-zinc-300 bg-white p-0 text-center text-base font-semibold text-zinc-900 outline-none transition focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/15 disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:text-lg dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-700 dark:focus:border-zinc-100 dark:focus:ring-zinc-100/15"
           />
         ))}
       </div>
@@ -431,7 +431,7 @@ export function VerifyEmailForm({
       <button
         type="submit"
         disabled={!isCodeComplete || isSubmitting || isLocked}
-        className="mt-5 w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+        className="mt-5 w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-600 dark:hover:bg-zinc-200"
       >
         {isSubmitting ? t.verifyEmail.submitting : t.verifyEmail.submit}
       </button>
@@ -441,7 +441,7 @@ export function VerifyEmailForm({
           type="button"
           onClick={handleResend}
           disabled={cooldown > 0 || isResending}
-          className="text-center font-medium text-zinc-700 underline-offset-4 transition hover:underline disabled:cursor-not-allowed disabled:text-zinc-400 disabled:no-underline dark:text-zinc-300 dark:disabled:text-zinc-500"
+          className="text-center font-medium text-zinc-700 underline-offset-4 transition hover:underline disabled:cursor-not-allowed disabled:text-zinc-400 disabled:no-underline dark:text-zinc-600 dark:disabled:text-zinc-500"
         >
           {isResending
             ? t.verifyEmail.resending
