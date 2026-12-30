@@ -253,6 +253,15 @@ export const en = {
     email_already_verified: "This email is already verified. You can sign in.",
     resend_cooldown: "Please wait a moment before requesting another code.",
     email_send_failed: "Could not send the email. Please try again later.",
+    TOO_MANY_REQUESTS: "Too many requests. Please try again later.",
+    ROUTE_NOT_FOUND: "Requested route was not found.",
+    INVALID_JSON: "Invalid request format.",
+    PAYLOAD_TOO_LARGE: "Request payload is too large.",
+    INVALID_ID: "Invalid identifier.",
+    DUPLICATE_ENTRY: "This record already exists.",
+    VALIDATION_ERROR: "Please check the entered data.",
+    INTERNAL_ERROR:
+      "Something went wrong on the server. Please try again later.",
   },
 };
 

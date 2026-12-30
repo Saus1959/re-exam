@@ -255,5 +255,15 @@ export const az: Dict = {
     resend_cooldown: "Yeni kod göndərməzdən əvvəl bir az gözləyin.",
     email_send_failed:
       "E-poçt göndərilə bilmədi. Bir az sonra yenidən cəhd edin.",
+    TOO_MANY_REQUESTS:
+      "Çox sayda sorğu göndərdiniz. Zəhmət olmasa bir az sonra yenidən cəhd edin.",
+    ROUTE_NOT_FOUND: "Sorğu edilən ünvan tapılmadı.",
+    INVALID_JSON: "Göndərilən məlumatların formatı yanlışdır.",
+    PAYLOAD_TOO_LARGE: "Göndərilən məlumatın həcmi çox böyükdür.",
+    INVALID_ID: "Yanlış identifikator.",
+    DUPLICATE_ENTRY: "Bu məlumat artıq mövcuddur.",
+    VALIDATION_ERROR: "Daxil edilən məlumatlar düzgün deyil.",
+    INTERNAL_ERROR:
+      "Server xətası baş verdi. Zəhmət olmasa bir az sonra yenidən cəhd edin.",
   },
 };
