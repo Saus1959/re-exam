@@ -6,10 +6,15 @@ import {
   ClipboardCheck,
   FileText,
   FolderKanban,
+  History,
   LayoutDashboard,
+  PenTool,
   Trophy,
   User,
+  UserCheck,
+  UserPlus,
   Users,
+  type LucideIcon,
 } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -21,38 +26,88 @@ import LogoutButton from "@/components/LogoutButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import type { Dict } from "@/i18n";
 import type { SessionUser } from "@/lib/auth";
+import type { Locale } from "@/types";
 import ScrambleText from "./ui/ScrambleText";
 
-export default function Header({ user, t }: { user: SessionUser; t: Dict }) {
-  const pathname = usePathname();
+type NavLink = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  exact?: boolean;
+};
 
-  const links =
-    user.role === "admin"
+export default function Header({
+  user,
+  t,
+  locale = "en",
+}: {
+  user: SessionUser;
+  t: Dict;
+  locale?: Locale;
+}) {
+  const pathname = usePathname();
+  const isAdmin = user.role === "admin";
+
+  const labels =
+    locale === "az"
+      ? {
+          becomeAuthor: "Müəllif ol",
+          myExams: "Testlərim",
+          applications: "Müraciətlər",
+          auditLogs: "Jurnal",
+        }
+      : {
+          becomeAuthor: "Become Author",
+          myExams: "My Exams",
+          applications: "Applications",
+          auditLogs: "Audit Log",
+        };
+
+  const links: NavLink[] = isAdmin
+    ? [
+        {
+          href: "/admin",
+          label: t.nav.dashboard,
+          icon: LayoutDashboard,
+          exact: true,
+        },
+        { href: "/admin/exams", label: t.nav.adminExams, icon: FileText },
+        { href: "/my-exams", label: labels.myExams, icon: PenTool },
+        {
+          href: "/admin/categories",
+          label: t.cats.title,
+          icon: FolderKanban,
+        },
+        { href: "/admin/users", label: t.nav.users, icon: Users },
+        {
+          href: "/admin/results",
+          label: t.nav.results,
+          icon: ClipboardCheck,
+        },
+        {
+          href: "/admin/applications",
+          label: labels.applications,
+          icon: UserCheck,
+        },
+        { href: "/admin/audit-logs", label: labels.auditLogs, icon: History },
+        { href: "/leaderboard", label: t.board.title, icon: Trophy },
+      ]
+    : user.role === "author"
       ? [
-          {
-            href: "/admin",
-            label: t.nav.dashboard,
-            icon: LayoutDashboard,
-            exact: true,
-          },
-          { href: "/admin/exams", label: t.nav.adminExams, icon: FileText },
-          {
-            href: "/admin/categories",
-            label: t.cats.title,
-            icon: FolderKanban,
-          },
-          { href: "/admin/users", label: t.nav.users, icon: Users },
-          {
-            href: "/admin/results",
-            label: t.nav.results,
-            icon: ClipboardCheck,
-          },
+          { href: "/", label: t.nav.exams, icon: BookOpen, exact: true },
+          { href: "/my-exams", label: labels.myExams, icon: PenTool },
+          { href: "/stats", label: t.nav.stats, icon: BarChart3 },
           { href: "/leaderboard", label: t.board.title, icon: Trophy },
         ]
       : [
           { href: "/", label: t.nav.exams, icon: BookOpen, exact: true },
           { href: "/stats", label: t.nav.stats, icon: BarChart3 },
           { href: "/leaderboard", label: t.board.title, icon: Trophy },
+          {
+            href: "/become-author",
+            label: labels.becomeAuthor,
+            icon: UserPlus,
+          },
         ];
 
   const initials = user.name
@@ -65,10 +120,14 @@ export default function Header({ user, t }: { user: SessionUser; t: Dict }) {
     <header className="sticky top-0 z-20 border-b border-zinc-200/90 bg-surface/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <div className="order-1 flex items-center">
-          <Logo href={user.role === "admin" ? "/admin" : "/"} size="sm" />
+          <Logo href={isAdmin ? "/admin" : "/"} size="sm" />
         </div>
 
-        <div className="order-2 flex shrink-0 items-center gap-2 lg:order-3">
+        <div
+          className={`order-2 flex shrink-0 items-center gap-2 ${
+            isAdmin ? "" : "lg:order-3"
+          }`}
+        >
           <Link
             href="/profile"
             className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
@@ -100,7 +159,11 @@ export default function Header({ user, t }: { user: SessionUser; t: Dict }) {
           <LogoutButton />
         </div>
 
-        <nav className="order-3 flex w-full items-center gap-1 overflow-x-auto border-t border-zinc-200 pt-2 text-sm lg:order-2 lg:w-auto lg:border-0 lg:pt-0">
+        <nav
+          className={`order-3 flex w-full items-center gap-1 overflow-x-auto border-t border-zinc-200 pt-2 text-sm ${
+            isAdmin ? "" : "lg:order-2 lg:w-auto lg:border-0 lg:pt-0"
+          }`}
+        >
           {links.map((l) => {
             const Icon = l.icon;
             const isActive = l.exact

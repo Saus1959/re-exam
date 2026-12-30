@@ -262,6 +262,20 @@ export const en = {
     VALIDATION_ERROR: "Please check the entered data.",
     INTERNAL_ERROR:
       "Something went wrong on the server. Please try again later.",
+    UNAUTHORIZED: "Please sign in to continue.",
+    FORBIDDEN: "You do not have permission to perform this action.",
+    NOT_FOUND: "Item not found.",
+    EMAIL_NOT_VERIFIED: "Please verify your email address first.",
+    ALREADY_AUTHOR: "You already have author permissions.",
+    APPLICATION_PENDING: "You already have a pending application.",
+    APPLICATION_COOLDOWN: "Please wait before submitting a new application.",
+    APPLICATION_ALREADY_REVIEWED: "This application has already been reviewed.",
+    USER_NOT_AUTHOR: "This user does not have the author role.",
+    EXAM_NOT_READY_TO_PUBLISH:
+      "Add at least one valid question before publishing.",
+    TEST_NOT_PUBLISHED: "Comments are available only on published exams.",
+    COMMENT_LIMIT_REACHED:
+      "You have reached the 2-comment limit for this exam.",
   },
 };
 

@@ -1,5 +1,6 @@
 import axios from "axios";
 import type { AxiosResponse } from "axios";
+import { connection } from "next/dist/server/web/exports";
 import { cookies, headers } from "next/headers";
 
 type ErrorMeta = {
@@ -9,7 +10,7 @@ type ErrorMeta = {
 };
 
 const http = axios.create({
-  baseURL: process.env.API_URL ?? "http://localhost:3000",
+  baseURL: process.env.API_URL ?? "http://localhost:4000",
   validateStatus: () => true,
 });
 
@@ -67,7 +68,11 @@ export async function serverApi<T>(
 ): Promise<T | null> {
   const cookie = (await cookies()).toString();
   const incomingHeaders = await headers();
-  const requestId = incomingHeaders.get("x-request-id") ?? crypto.randomUUID();
+  let requestId = incomingHeaders.get("x-request-id");
+  if (!requestId) {
+    await connection();
+    requestId = crypto.randomUUID();
+  }
   const method = options.method ?? "GET";
 
   const reqHeaders: Record<string, string> = {

@@ -1,5 +1,6 @@
 import mongoose, { Schema, type Model } from "mongoose";
 import type { Role } from "../types/index.ts";
+import { USER_ROLES } from "../lib/roles.ts";
 
 export interface IUser {
   name: string;
@@ -44,7 +45,7 @@ const UserSchema = new Schema<IUser>(
       type: Date,
     },
     passwordHash: { type: String, required: true },
-    role: { type: String, enum: ["admin", "user"], default: "user" },
+    role: { type: String, enum: USER_ROLES, default: "user" },
   },
   { timestamps: true },
 );
