@@ -44,7 +44,7 @@ export default async function ProfilePage() {
           <div className="border-t border-zinc-100 pt-3">
             <span className={pillCls}>
               <ShieldCheck size={13} className="text-brand" />
-              {t.roles[user.role]}
+              {user.role === "author" ? user.role : t.roles[user.role]}
             </span>
           </div>
         </section>
