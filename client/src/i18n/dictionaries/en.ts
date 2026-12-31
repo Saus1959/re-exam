@@ -40,7 +40,12 @@ export const en = {
     resendCooldown: "Please wait {n}s before requesting another code.",
   },
 
-  roles: { admin: "Administrator", user: "Student" },
+  roles: {
+    admin: "Admin",
+    author: "Author",
+    user: "User",
+  },
+
   signup: {
     title: "Create account",
     subtitle: "Register to take topic-based tests and join the leaderboard.",

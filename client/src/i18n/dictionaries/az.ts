@@ -26,7 +26,11 @@ export const az: Dict = {
     empty: "Hələlik heç nə yoxdur.",
     reset: "Sıfırla",
   },
-  roles: { admin: "Administrator", user: "Tələbə" },
+  roles: {
+    admin: "Admin",
+    author: "Müəllif",
+    user: "İstifadəçi",
+  },
   signup: {
     title: "Qeydiyyat",
     subtitle: "Testlərdə iştirak üçün hesab yaradın.",
