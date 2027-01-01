@@ -19,8 +19,24 @@ import { authLimiter, emailLimiter } from "../middleware/rateLimit.ts";
 export const authRouter = Router();
 const text = (v: unknown) => (typeof v === "string" ? v : "");
 
-authRouter.get("/me", requireAuth, (req, res) => void res.json(req.user));
+authRouter.get("/me", requireAuth, async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user!.id)
+      .select("profilePicture")
+      .lean();
 
+    if (!user) {
+      return res.status(401).json({ error: "UNAUTHORIZED" });
+    }
+
+    return res.json({
+      ...req.user!,
+      profilePicture: user.profilePicture ?? null,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
 authRouter.post("/auth/login", authLimiter, async (req, res) => {
   const email = text(req.body?.email).trim().toLowerCase();
   const password = text(req.body?.password);

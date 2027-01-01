@@ -28,6 +28,7 @@ import type { Dict } from "@/i18n";
 import type { SessionUser } from "@/lib/auth";
 import type { Locale } from "@/types";
 import ScrambleText from "./ui/ScrambleText";
+import ProfilePicture from "./ProfilePicture";
 
 type NavLink = {
   href: string;
@@ -72,7 +73,6 @@ export default function Header({
           exact: true,
         },
         { href: "/admin/exams", label: t.nav.adminExams, icon: FileText },
-        { href: "/my-exams", label: labels.myExams, icon: PenTool },
         {
           href: "/admin/categories",
           label: t.cats.title,
@@ -136,8 +136,14 @@ export default function Header({
                 : "border-zinc-200 bg-zinc-50 text-navy hover:border-zinc-300"
             }`}
           >
-            <span className="grid size-5 place-items-center rounded bg-zinc-900 font-mono text-[10px] font-bold text-emerald-400 dark:bg-zinc-800">
-              {initials || <User size={12} />}
+            <span className="grid size-5 place-items-center overflow-hidden rounded bg-zinc-900 font-mono text-[10px] font-bold text-emerald-400 dark:bg-zinc-800">
+              <ProfilePicture
+                userId={user.id}
+                name={user.name}
+                initials={initials}
+                serverPicture={user.profilePicture ?? null}
+                className="size-5 rounded text-[10px]"
+              />
             </span>
             <span className="hidden max-w-28 truncate md:inline">
               {user.name === "Admin" ? (

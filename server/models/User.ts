@@ -1,6 +1,7 @@
 import mongoose, { Schema, type Model } from "mongoose";
 import type { Role } from "../types/index.ts";
 import { USER_ROLES } from "../lib/roles.ts";
+import type { Url } from "url";
 
 export interface IUser {
   name: string;
@@ -12,6 +13,8 @@ export interface IUser {
   verificationLastSent?: Date;
   passwordHash: string;
   role: Role;
+  profilePicture?: string | null;
+  profilePicturePublicId?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,6 +49,8 @@ const UserSchema = new Schema<IUser>(
     },
     passwordHash: { type: String, required: true },
     role: { type: String, enum: USER_ROLES, default: "user" },
+    profilePicture: { type: String, default: null },
+    profilePicturePublicId: { type: String, default: null, select: false },
   },
   { timestamps: true },
 );

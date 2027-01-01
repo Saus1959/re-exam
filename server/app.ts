@@ -16,6 +16,7 @@ import { errorHandler } from "./middleware/errorHandler.ts";
 import { adminAuditRouter } from "./routes/adminAudit.ts";
 import { authorApplicationsRouter } from "./routes/authorApplication.ts";
 import { commentsRouter } from "./routes/comment.ts";
+import profileRouter from "./routes/profile.ts";
 
 try {
   process.loadEnvFile(); // reads .env, so plain `node app.ts` works
@@ -58,6 +59,8 @@ app.use(
   authorApplicationsRouter,
   commentsRouter,
 );
+
+app.use("/api/profile", profileRouter);
 
 app.use("/api", notFoundHandler);
 app.use(errorHandler);

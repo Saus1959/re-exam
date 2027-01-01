@@ -7,6 +7,7 @@ export interface SessionUser {
   name: string;
   email: string;
   role: Role;
+  profilePicture?: string | null;
 }
 
 export const getCurrentUser = () => serverApi<SessionUser>("/api/me");
